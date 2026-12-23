@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Julepakken 🎄</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body{margin:0;min-height:100vh;overflow-x:hidden;font:800 18px/1.4 Nunito,sans-serif;color:#fff;text-align:center;background:linear-gradient(#082f23,#14532d 55%,#7f1d1d);transition:background 1s}
+h1,h2{font-family:"Mountains of Christmas",cursive;font-weight:700;line-height:1.15;color:#ffd166;text-shadow:0 3px 0 #7f1d1d,0 0 18px #ffd16688;margin:10px}
+h1{font-size:2.6rem;animation:wig 2s ease-in-out infinite}h2{font-size:1.9rem}
+@keyframes wig{50%{transform:rotate(-3deg) scale(1.06)}}
+main{max-width:440px;margin:auto;padding:46px 14px 110px;position:relative;z-index:1}
+#spil{animation:ind .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ind{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+#laase{font-size:22px;letter-spacing:2px}
+button,input{font:800 1.1rem Nunito,sans-serif;border:0;border-radius:16px;padding:14px 20px;margin:6px}
+button{background:#d62828;color:#fff;box-shadow:0 6px 0 #7f1d1d,0 0 0 3px #ffd166;cursor:pointer;animation:puls 2s infinite}
+@keyframes puls{50%{transform:scale(1.05)}}
+button:active{transform:translateY(5px);box-shadow:0 0 0 3px #ffd166}
+input{width:90%;text-align:center;user-select:text;-webkit-user-select:text}
+canvas{touch-action:none;border-radius:20px;max-width:100%}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+#kr{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;z-index:3;pointer-events:none;font-size:22px;height:34px;border-bottom:3px solid #0b2a1f;background:#0b2a1f99}
+#kr span{animation:bl 1.2s infinite}@keyframes bl{50%{opacity:.2;transform:scale(.6)}}
+#slede{position:fixed;top:60px;left:-200px;font-size:48px;white-space:nowrap;animation:flyv 16s linear infinite;z-index:2;pointer-events:none}
+@keyframes flyv{50%{top:30px}to{left:110vw;top:90px}}
+#heli{position:fixed;top:44px;left:110vw;font-size:76px;z-index:4;pointer-events:none;filter:drop-shadow(0 8px 6px #0006);animation:inflyv 3.8s cubic-bezier(.15,.8,.3,1) forwards,svaev 2s ease-in-out 3.8s infinite}
+@keyframes inflyv{from{left:110vw;transform:rotate(-14deg) scale(.6)}60%{transform:rotate(8deg) scale(1.1)}to{left:calc(50% - 38px);transform:rotate(0) scale(1)}}
+@keyframes svaev{50%{transform:translateY(-14px) rotate(3deg)}}
+#lyd{position:fixed;top:40px;right:8px;z-index:6;padding:6px 12px;margin:0;animation:none}
+.gave{font-size:140px;animation:hop 1.2s infinite;filter:drop-shadow(0 0 30px #ffd166)}
+@keyframes hop{30%{transform:translateY(-30px) rotate(-6deg) scale(.95,1.08)}55%{transform:scale(1.15,.85)}80%{transform:rotate(6deg)}}
+.ko{font-size:130px;transition:.1s}.yver{display:flex;justify-content:center;gap:30px}
+.yver button{font-size:40px;background:#ffb3c1;border-radius:20px 20px 50% 50%;height:100px;touch-action:manipulation;animation:none}
+.spand{width:150px;height:130px;margin:14px auto;border:6px solid #cfd8e3;border-top:0;border-radius:0 0 30px 30px;display:flex;align-items:flex-end;overflow:hidden}
+.spand i{width:100%;height:0;background:#fff;transition:.2s}
+.felt{min-height:66px;font:700 2.6rem "Mountains of Christmas";letter-spacing:6px;color:#ffd166}
+.boble{background:#fff;color:#222;border-radius:30px;padding:16px;margin:10px;animation:hop 3s infinite}
+.ryst{animation:ryst .4s}@keyframes ryst{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+.billet{background:linear-gradient(120deg,#ffd166,#fff6d0,#f4a300,#fff6d0);background-size:300%;animation:glans 3s linear infinite,ind 1.2s;color:#7f1d1d;border:5px dashed #14532d;border-radius:18px;padding:16px;margin-top:14px}
+@keyframes glans{to{background-position:300%}}
+.billet h2{color:#7f1d1d;text-shadow:none;font-size:1.7rem}
+input[type=range]{accent-color:#d62828;width:90%}
+</style></head><body>
+<canvas id="fx"></canvas><div id="kr"></div><div id="slede">🦌🦌🦌🛷🎅</div><button id="lyd">🔊</button>
+<main><div id="laase"></div><div id="spil"></div><p id="besked" aria-live="polite"></p></main>
+<script>
+// ===== RET HER =====
+const NAVN="Benjamin", HILSEN="Kærlig hilsen Mor, Far og Oliver";
+// ===================
+const $=i=>document.getElementById(i), spil=$("spil"), besked=$("besked"), fx=$("fx"), X=fx.getContext("2d");
+let nr=0,dele=[],ur,lyd,mg,stum=false;
+const farver=["#ff3b3b","#3bff6a","#ffd23b","#3bb4ff"];
+for(let i=0;i<14;i++){const s=document.createElement("span");s.textContent="●";s.style.color=farver[i%4];s.style.animationDelay=i*.15+"s";$("kr").appendChild(s)}
+// ---------- lyd ----------
+const ac=()=>{if(!lyd){lyd=new(window.AudioContext||window.webkitAudioContext)();mg=lyd.createGain();mg.connect(lyd.destination)}return lyd};
+function tone(f,d=.2,type="sine",v=.08,w=0){try{const c=ac(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+w;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mg);o.start(t);o.stop(t+d)}catch(e){}}
+const klokke=(f,v=.08,w=0)=>{tone(f,1,"sine",v,w);tone(f*2.76,.5,"sine",v/3,w);tone(f*4.1,.25,"sine",v/5,w)};
+function stoej(d=.15,fq=3000,v=.15){try{const c=ac(),n=c.sampleRate*d,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=b;f.type="bandpass";f.frequency.value=fq;g.gain.value=v;s.connect(f).connect(g).connect(mg);s.start()}catch(e){}}
+const womp=()=>{tone(220,.3,"sawtooth",.06);tone(165,.5,"sawtooth",.06,.2)};
+const hoho=()=>[0,.3,.6].forEach(w=>tone(130,.25,"sawtooth",.07,w));
+const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const fr=s=>440*2**((12*(+s.slice(-1)+1)+N[s[0]]+(s[1]==="#"?1:0)-69)/12);
+const tunes=["E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2",
+"D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:2"];
+let ti=0;
+function musik(){const l=tunes[ti++%2].split(" ");let i=0;(function nxt(){
+  if(i>=l.length)return setTimeout(musik,900);
+  const[n,b]=l[i++].split(":"),f=fr(n);tone(f,b*.3,"triangle",.05);tone(f*2,.35,"sine",.012);setTimeout(nxt,b*290)})()}
+$("lyd").onclick=()=>{stum=!stum;if(mg)mg.gain.value=stum?0:1;$("lyd").textContent=stum?"🔇":"🔊"};
+// ---------- effekter ----------
+function bang(x=innerWidth/2,y=innerHeight/3,n=90,tegn){
+  const em=["🎄","⭐","❄️","🎁","🔔","🍪","🎅"];
+  for(let i=0;i<n;i++)dele.push({x,y,vx:(Math.random()-.5)*14,vy:-Math.random()*13,l:90,c:`hsl(${[0,120,45][i%3]},90%,58%)`,t:tegn||(Math.random()<.4?em[Math.random()*7|0]:null)});
+}
+const sne=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,s:.5+Math.random()*1.5}));
+(function tegn(){
+  if(fx.width!==innerWidth||fx.height!==innerHeight){fx.width=innerWidth;fx.height=innerHeight}
+  X.clearRect(0,0,fx.width,fx.height);X.fillStyle="#ffffffcc";
+  for(const s of sne){s.y+=s.s*.002;s.x+=Math.sin(s.y*40)*.0008;if(s.y>1)s.y=0;X.beginPath();X.arc(s.x*fx.width,s.y*fx.height,s.r,0,7);X.fill()}
+  dele=dele.filter(p=>p.l-->0);
+  for(const p of dele){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;X.fillStyle=p.c;
+    if(p.t){X.font="30px serif";X.fillText(p.t,p.x,p.y)}else X.fillRect(p.x,p.y,8,12)}
+  requestAnimationFrame(tegn)
+})();
+const vis=h=>{spil.style.animation="none";void spil.offsetWidth;spil.style.animation="";spil.innerHTML=h};
+function knap(t,f,hvor=spil){const b=document.createElement("button");b.textContent=t;b.onclick=f;hvor.appendChild(b);return b}
+function nej(t){besked.textContent=t;womp();spil.classList.remove("ryst");void spil.offsetWidth;spil.classList.add("ryst")}
+const låse=()=>$("laase").textContent="🎄".repeat(nr)+"⚪".repeat(baner.length-nr);
+function vundet(ros){
+  clearInterval(ur);nr++;bang();bang(100,500,30);bang(innerWidth-100,500,30);
+  [784,988,1175,1568].forEach((f,i)=>klokke(f,.09,i*.12));
+  låse();vis(`<div class="gave">🎁</div><h2>${ros}</h2>`);besked.textContent="";
+  knap(nr<baner.length?"Næste bane 🔔":"ÅBN PAKKEN 🎅",nr<baner.length?start:finale);
+}
+function start(){besked.textContent="";baner[nr]()}
+
+const baner=[
+// 1: riv papiret
+()=>{vis(`<h2>Riv julepapiret af</h2><p>Kør fingeren hen over pakken. Hvem gemmer sig?</p><div style="position:relative;height:260px"><div style="font-size:150px;padding-top:20px">🐮</div><canvas id="p" width="300" height="260" style="position:absolute;top:0;left:calc(50% - 150px)"></canvas></div>`);
+  const c=$("p"),g=c.getContext("2d");
+  for(let i=-260;i<300;i+=30){g.fillStyle=(i/30)%2?"#c1121f":"#2d6a4f";g.beginPath();g.moveTo(i,0);g.lineTo(i+30,0);g.lineTo(i+290,260);g.lineTo(i+260,260);g.fill()}
+  g.font="30px serif";for(let i=0;i<14;i++)g.fillText(["❄️","⭐","🎄"][i%3],(i*67)%280,30+(i*41)%220);
+  const r=new Set();let slut=false,sidst=0;
+  c.onpointermove=c.onpointerdown=e=>{if(slut)return;const b=c.getBoundingClientRect(),x=(e.clientX-b.left)*300/b.width,y=(e.clientY-b.top)*260/b.height;
+    g.globalCompositeOperation="destination-out";g.beginPath();g.arc(x,y,28,0,7);g.fill();
+    if(Date.now()-sidst>90){stoej(.08,5000,.12);sidst=Date.now()}
+    r.add((x/40|0)+","+(y/40|0));if(Math.random()<.3)bang(e.clientX,e.clientY,2,"❄️");
+    if(r.size>32){slut=true;vundet("Muuh! En gammel kollega!")}};
+},
+// 2: malkning
+()=>{vis(`<h2>Julemalkning</h2><p>Skift mellem venstre og højre. Spanden siver!</p><div class="ko" id="ko">🐄</div><div class="yver"></div><div class="spand"><i id="m"></i></div>`);
+  let fyld=0,sidst=-1;const y=spil.querySelector(".yver");
+  [0,1].forEach(s=>knap("💧",e=>{if(s===sidst)return nej("Den anden patte, Benjamin!");sidst=s;fyld+=6;besked.textContent="";stoej(.12,1800+fyld*10,.2);
+    $("ko").style.transform=`rotate(${s?8:-8}deg)`;bang(e.clientX,e.clientY,3,"🥛");$("m").style.height=fyld+"%";
+    if(fyld>=100)vundet("Fyldt spand. Julemedarbejder nr. 1!")},y));
+  ur=setInterval(()=>{fyld=Math.max(0,fyld-2);$("m").style.height=fyld+"%"},300);
+},
+// 3: fang tingene
+()=>{vis(`<h2>Pakken hjemmefra</h2><p>Træk kurven. Fang 15 ting, undgå kokasserne.</p><canvas id="p" width="300" height="360" style="background:#0005"></canvas>`);
+  const c=$("p"),g=c.getContext("2d"),pent=[523,587,659,784,880];let k=150,t=[],n=0,tik=0;
+  c.onpointermove=c.onpointerdown=e=>{const r=c.getBoundingClientRect();k=(e.clientX-r.left)*300/r.width};
+  ur=setInterval(()=>{if(tik++%11==0){const ond=Math.random()<.3;t.push({x:25+Math.random()*250,y:0,ond,e:ond?"💩":["🎄","🎅","🍪","🧦","🍬","🇩🇰","⭐"][Math.random()*7|0]})}
+    g.clearRect(0,0,300,360);g.font="36px serif";g.textAlign="center";g.fillText("🧺",k,345);
+    t=t.filter(o=>{o.y+=7+n/2;g.fillText(o.e,o.x,o.y);
+      if(o.y>310&&o.y<350&&Math.abs(o.x-k)<38){if(o.ond){n=Math.max(0,n-3);nej("Ad! Minus 3")}else{n++;klokke(pent[n%5],.07)}return false}return o.y<390});
+    g.fillStyle="#fff";g.fillText(n+" / 15",150,40);
+    if(n>=15)vundet("Fuld kurv! Julemanden er imponeret.")},30);
+},
+// 4: Cæsar
+()=>{vis(`<h2>Husker du den første?</h2><div style="font-size:90px">🐾</div><p>Hvad hed vores første kæledyr?</p><div class="felt" id="f"></div>`);
+  let ord="";
+  [..."SRÆACOKM"].forEach(b=>knap(b,e=>{ord+=b;$("f").textContent=ord;e.target.style.visibility="hidden";klokke(400+ord.length*90,.07);
+    if(ord==="CÆSAR")return vundet("Cæsar! 👑");
+    if(!"CÆSAR".startsWith(ord)){nej("Det hed den ikke…");setTimeout(start,700)}}));
+},
+// 5: far
+()=>{vis(`<div style="font-size:110px">👨‍🦳🎅</div><div class="boble">Ved middagsbordet siger far altid noget om …?</div><input id="s" placeholder="Hvad snakker far om?" aria-label="Dit svar">`);
+  const tjek=()=>/ai/i.test($("s").value)?(hoho(),bang(innerWidth/2,200,40,"🤖"),vundet("Ho ho ho! Selvfølgelig AI. 🤖")):nej("Far ryster på hovedet. Tænk kunstigt… og intelligent.");
+  $("s").onkeydown=e=>{tone(600+Math.random()*300,.04,"square",.03);if(e.key==="Enter")tjek()};knap("Svar 🎅",tjek);
+},
+// 6: tidsmaskine
+()=>{vis(`<h2>Julemandens tidsmaskine</h2><p>Klokken er 8 i Danmark. Skru frem til, hvad den er hos dig.</p><div style="font-size:100px" id="sol">🌅</div><div class="felt" id="f">08:00</div><input type="range" id="r" min="0" max="23" value="0" aria-label="Timer frem">`);
+  $("r").oninput=e=>{const h=(8+ +e.target.value)%24,dag=h>6&&h<19;$("f").textContent=String(h).padStart(2,"0")+":00";$("sol").textContent=dag?"☀️":"🌙";document.body.style.background=dag?"#2b8fd6":"#0b0830";stoej(.02,4000,.2);tone(1500,.03,"square",.03)};
+  knap("Lås tiden 🕰️",()=>{if($("r").value==="12"){document.body.style.background="";vundet("12 timer foran. Du lever i fremtiden!")}else nej("Forkert tidszone, tidsrejsende.")});
+},
+// 7: juletræslys (Simon)
+()=>{vis(`<h2>Tænd lysene på juletræet</h2><p>Se lysene blinke, og gentag rækkefølgen.</p><div style="font-size:90px">🎄</div><div id="lys" style="display:flex;justify-content:center;gap:8px"></div>`);
+  const fq=[262,330,392,523],seq=Array.from({length:5},()=>Math.random()*4|0);let pos=0,lock=true;
+  const bt=farver.map((c,i)=>{const b=knap("⭐",()=>tryk(i),$("lys"));b.style.cssText=`background:${c};font-size:34px;width:64px;height:64px;padding:0;opacity:.45;animation:none;box-shadow:0 6px 0 #0006`;return b});
+  const blink=i=>{bt[i].style.opacity=1;bt[i].style.transform="scale(1.3)";klokke(fq[i]);setTimeout(()=>{bt[i].style.opacity=.45;bt[i].style.transform=""},350)};
+  const afspil=()=>{lock=true;pos=0;seq.forEach((s,k)=>setTimeout(()=>blink(s),700+k*600));setTimeout(()=>lock=false,700+seq.length*600)};
+  function tryk(i){if(lock)return;blink(i);if(i!==seq[pos]){nej("Forkert lys! Se det igen…");return afspil()}if(++pos===seq.length){lock=true;vundet("Træet lyser!")}}
+  afspil();
+},
+// 8: helikopter
+()=>{vis(`<h2>Flyv over Franz Josef</h2><p>Tryk for at stige. Slip for at falde. Slip 6 isvægge forbi!</p><canvas id="p" width="300" height="360" style="background:linear-gradient(#7ec8ff,#e8f6ff)"></canvas>`);
+  const c=$("p"),g=c.getContext("2d");let y=180,v=0,ob=[],t=0,n=0;
+  c.onpointerdown=()=>{v=-5.5;stoej(.1,300,.25);tone(90,.1,"sawtooth",.04)};
+  ur=setInterval(()=>{t++;v+=.28;y+=v;if(t%65==1)ob.push({x:300,gy:30+Math.random()*190});
+    g.clearRect(0,0,300,360);g.fillStyle="#cfe8ff";
+    for(const o of ob){o.x-=3;g.fillRect(o.x,0,34,o.gy);g.fillRect(o.x,o.gy+115,34,360);g.fillStyle="#fff";g.fillRect(o.x-3,o.gy-8,40,8);g.fillRect(o.x-3,o.gy+115,40,8);g.fillStyle="#cfe8ff";
+      if(o.x<80&&o.x>26&&(y-14<o.gy||y+14>o.gy+115))y=999;if(!o.p&&o.x+34<50){o.p=1;n++;klokke(880,.06)}}
+    g.font="36px serif";g.textAlign="center";g.fillText("🚁",60,y+10);g.fillStyle="#14532d";g.fillText(n+" / 6",150,40);
+    if(y<0||y>360){clearInterval(ur);nej("Bang! Ind i isen. Prøv igen!");setTimeout(start,900)}
+    if(n>=6)vundet("Du fløj over gletsjeren! 🚁")},30);
+},
+// 9: boss
+()=>{vis(`<h2>Sidste lås</h2><p>Pakken gør modstand! Tæsk den, til den giver op.</p><div class="gave" id="g">🎁</div><progress id="h" max="30" value="30"></progress><br>`);
+  let liv=30;const g=$("g");g.style.cursor="pointer";
+  g.onpointerdown=e=>{if(liv<=0)return;$("h").value=--liv;tone(70,.15,"sine",.2);klokke(500+(30-liv)*25,.05);bang(e.clientX,e.clientY,6);g.style.fontSize=140+(30-liv)*3+"px";if(!liv)vundet("PAKKEN HAR OVERGIVET SIG!")};
+}];
+
+function finale(){
+  vis(`<h1>Glædelig jul, ${NAVN}!</h1><div style="font-size:80px">🚁🏔️❄️</div><div class="billet"><h2>Helikoptertur over Franz Josef-gletsjeren</h2>+ overnatning i Franz Josef<br>Her i juledagene - du vælger selv dagen 🎄<br><small>Vi tænker du kan tage afsted her i juledagene, men det kan vi lige aftale, hvis du ringer til os :)</small></div><p>${HILSEN}</p><div style="font-size:50px">🎅🦌⛄🎁</div>`);
+  document.body.insertAdjacentHTML("beforeend",'<div id="heli">🚁</div>');
+  let rt=0;const rotor=setInterval(()=>{stoej(.09,260,.22);tone(70,.08,"sawtooth",.05);if(++rt>45)clearInterval(rotor)},110);
+  knap("Mere fyrværkeri 🎆",()=>bang());let i=0;
+  [523,659,784,1047,784,1047].forEach((f,k)=>klokke(f,.1,k*.2));
+  ur=setInterval(()=>{bang(Math.random()*innerWidth,Math.random()*innerHeight*.6,50);klokke(600+Math.random()*600,.05);if(++i>12)clearInterval(ur)},400);
+}
+låse();
+vis(`<h1>Julepakken 🎁</h1><div class="gave">🎅</div><h2>${NAVN}, din gave er låst</h2><p>9 julelåse. 9 udfordringer. Ingen nåde. Skru op for lyden! 🔔</p>`);
+knap("START 🎄",()=>{ac();musik();start()});
+</script></body></html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Operation Julepakke</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+body{margin:0;min-height:100vh;overflow-x:hidden;font:800 18px/1.4 Nunito,sans-serif;color:#fff;text-align:center;background:linear-gradient(#120a3d,#4b1d78 60%,#ff6b6b);transition:background 1s}
+h1,h2{font-family:Bungee,sans-serif;font-weight:400;line-height:1.2;text-shadow:0 4px 0 #0006;margin:12px}
+h1{font-size:2rem;color:#ffe14d}h2{font-size:1.35rem}
+main{max-width:440px;margin:auto;padding:14px 14px 110px;position:relative;z-index:1}
+#spil{animation:ind .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ind{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+#laase{font-size:26px;letter-spacing:4px}
+button,input{font:800 1.1rem Nunito,sans-serif;border:0;border-radius:16px;padding:14px 20px;margin:6px}
+button{background:#ffe14d;color:#2a1158;box-shadow:0 6px 0 #b8860b;cursor:pointer}
+button:active{transform:translateY(5px);box-shadow:none}
+input{width:90%;text-align:center;user-select:text;-webkit-user-select:text}
+canvas{touch-action:none;border-radius:20px;max-width:100%}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+.gave{font-size:150px;animation:hop 1.2s infinite;filter:drop-shadow(0 0 30px #ffe14d)}
+@keyframes hop{30%{transform:translateY(-30px) scale(.95,1.08)}55%{transform:scale(1.15,.85)}}
+.ko{font-size:130px;transition:.1s}.yver{display:flex;justify-content:center;gap:30px}
+.yver button{font-size:40px;background:#ffb3c1;border-radius:20px 20px 50% 50%;height:100px;touch-action:manipulation}
+.spand{width:150px;height:130px;margin:14px auto;border:6px solid #cfd8e3;border-top:0;border-radius:0 0 30px 30px;display:flex;align-items:flex-end;overflow:hidden}
+.spand i{width:100%;height:0;background:#fff;transition:.2s}
+.felt{min-height:66px;font:2rem Bungee;letter-spacing:6px}
+.boble{background:#fff;color:#222;border-radius:30px;padding:16px;margin:10px}
+.ryst{animation:ryst .4s}@keyframes ryst{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+input[type=range]{accent-color:#ffe14d}
+.billet{background:linear-gradient(120deg,#ffe14d,#fff6b0,#ffb300,#fff6b0);background-size:300%;animation:glans 3s linear infinite,ind 1.2s;color:#2a1158;border:4px dashed #2a1158;border-radius:18px;padding:16px;margin-top:14px}
+@keyframes glans{to{background-position:300%}}
+</style></head><body>
+<canvas id="fx"></canvas>
+<main><div id="laase"></div><div id="spil"></div><p id="besked" aria-live="polite"></p></main>
+<script>
+// ===== RET HER =====
+const NAVN="Lillebror", BELOEB="XXX NZD";
+const HILSEN="Glædelig jul! Vi savner dig. Kærlig hilsen mor, far og mig";
+// ===================
+const $=i=>document.getElementById(i), spil=$("spil"), besked=$("besked"), fx=$("fx"), X=fx.getContext("2d");
+let nr=0, dele=[], ur, lyd;
+function bip(f,t=.12){try{lyd=lyd||new AudioContext();const o=lyd.createOscillator(),g=lyd.createGain();o.type="square";o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(lyd.destination);o.start();o.stop(lyd.currentTime+t)}catch(e){}}
+function bang(x=innerWidth/2,y=innerHeight/3,n=90,tegn){
+  for(let i=0;i<n;i++)dele.push({x,y,vx:(Math.random()-.5)*14,vy:-Math.random()*13,l:90,c:`hsl(${Math.random()*360},95%,62%)`,t:tegn});
+}
+(function tegn(){
+  if(fx.width!==innerWidth||fx.height!==innerHeight){fx.width=innerWidth;fx.height=innerHeight}
+  X.clearRect(0,0,fx.width,fx.height);
+  dele=dele.filter(p=>p.l-->0);
+  for(const p of dele){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;X.fillStyle=p.c;
+    if(p.t){X.font="30px serif";X.fillText(p.t,p.x,p.y)}else X.fillRect(p.x,p.y,8,12)}
+  requestAnimationFrame(tegn)
+})();
+const vis=h=>{spil.style.animation="none";void spil.offsetWidth;spil.style.animation="";spil.innerHTML=h};
+function knap(t,f,hvor=spil){const b=document.createElement("button");b.textContent=t;b.onclick=f;hvor.appendChild(b);return b}
+function nej(t){besked.textContent=t;bip(110,.3);spil.classList.remove("ryst");void spil.offsetWidth;spil.classList.add("ryst")}
+function vundet(ros){
+  clearInterval(ur);nr++;bang();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>bip(f),i*100));
+  låse();vis(`<div class="gave">🔓</div><h2>${ros}</h2>`);besked.textContent="";
+  knap(nr<baner.length?"Næste bane":"ÅBN PAKKEN",nr<baner.length?start:finale);
+}
+const låse=()=>$("laase").textContent="🔓".repeat(nr)+"🔒".repeat(baner.length-nr);
+function start(){besked.textContent="";baner[nr]()}
+
+const baner=[
+// 1: kradsespil
+()=>{vis(`<h2>Riv papiret af</h2><p>Kør fingeren hen over pakken. Hvem gemmer sig?</p><div style="position:relative;height:260px"><div style="font-size:150px;padding-top:20px">🐮</div><canvas id="p" width="300" height="260" style="position:absolute;top:0;left:calc(50% - 150px)"></canvas></div>`);
+  const c=$("p"),g=c.getContext("2d");
+  for(let i=-260;i<300;i+=30){g.fillStyle=(i/30)%2?"#d7263d":"#1b998b";g.beginPath();g.moveTo(i,0);g.lineTo(i+30,0);g.lineTo(i+290,260);g.lineTo(i+260,260);g.fill()}
+  const ryddet=new Set();let slut=false;
+  c.onpointermove=c.onpointerdown=e=>{if(slut)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*260/r.height;
+    g.globalCompositeOperation="destination-out";g.beginPath();g.arc(x,y,28,0,7);g.fill();
+    ryddet.add((x/40|0)+","+(y/40|0));if(Math.random()<.3)bang(e.clientX,e.clientY,2);
+    if(ryddet.size>32){slut=true;vundet("Muuh! En gammel kollega!")}};
+},
+// 2: malkning
+()=>{vis(`<h2>Morgenmalkning</h2><p>Skift mellem venstre og højre. Spanden siver!</p><div class="ko" id="ko">🐄</div><div class="yver"></div><div class="spand"><i id="m"></i></div>`);
+  let fyld=0,sidst=-1;const y=spil.querySelector(".yver");
+  [0,1].forEach(s=>knap("💧",e=>{if(s===sidst)return nej("Den anden patte, chef!");sidst=s;fyld+=6;besked.textContent="";bip(300+fyld*5,.05);
+    $("ko").style.transform=`rotate(${s?8:-8}deg)`;bang(e.clientX,e.clientY,3,"🥛");$("m").style.height=fyld+"%";
+    if(fyld>=100)vundet("Fyldt spand. Medarbejder nr. 1!")},y));
+  ur=setInterval(()=>{fyld=Math.max(0,fyld-2);$("m").style.height=fyld+"%"},300);
+},
+// 3: fang tingene
+()=>{vis(`<h2>Pakken hjemmefra</h2><p>Træk kurven. Fang 12 ting hjemmefra, undgå kokasserne.</p><canvas id="p" width="300" height="360" style="background:#0004"></canvas>`);
+  const c=$("p"),g=c.getContext("2d");let k=150,t=[],n=0,tik=0;
+  c.onpointermove=c.onpointerdown=e=>{const r=c.getBoundingClientRect();k=(e.clientX-r.left)*300/r.width};
+  ur=setInterval(()=>{if(tik++%18==0){const ond=Math.random()<.35;t.push({x:25+Math.random()*250,y:0,ond,e:ond?"💩":["🇩🇰","🍞","🍬","🎄","❤️"][Math.random()*5|0]})}
+    g.clearRect(0,0,300,360);g.font="36px serif";g.textAlign="center";g.fillText("🧺",k,345);
+    t=t.filter(o=>{o.y+=4+n/4;g.fillText(o.e,o.x,o.y);
+      if(o.y>310&&o.y<350&&Math.abs(o.x-k)<35){if(o.ond){n=Math.max(0,n-3);nej("ADR! Minus 3")}else{n++;bip(880,.05)}return false}return o.y<390});
+    g.fillStyle="#fff";g.fillText(n+" / 12",150,40);
+    if(n>=12)vundet("Hjemve kureret (næsten).")},30);
+},
+// 4: bogstaver
+()=>{vis(`<h2>Husker du den første?</h2><div style="font-size:90px">🐾</div><p>Hvad hed vores første kæledyr?</p><div class="felt" id="f"></div>`);
+  let ord="";
+  [..."SRÆACOKM"].forEach(b=>knap(b,e=>{ord+=b;$("f").textContent=ord;e.target.style.visibility="hidden";bip(400+ord.length*90);
+    if(ord==="CÆSAR")return vundet("Cæsar! Ave! 👑");
+    if(!"CÆSAR".startsWith(ord)){nej("Det hed den ikke…");setTimeout(start,700)}}));
+},
+// 5: far
+()=>{vis(`<div style="font-size:110px">👨‍🦳</div><div class="boble">Ved middagsbordet siger jeg altid noget om …?</div><input id="s" placeholder="Hvad snakker far om?" aria-label="Dit svar">`);
+  const tjek=()=>/ai/i.test($("s").value)?(bang(innerWidth/2,200,40,"🤖"),vundet("Selvfølgelig handler det om AI. 🤖")):nej("Far ryster på hovedet. Tænk kunstigt… og intelligent.");
+  $("s").onkeydown=e=>{if(e.key==="Enter")tjek()};knap("Svar far",tjek);
+},
+// 6: tidsmaskine
+()=>{vis(`<h2>Tidsmaskinen</h2><p>Klokken er 8 i Danmark. Skru frem til, hvad den er hos dig.</p><div style="font-size:100px" id="sol">🌅</div><div class="felt" id="f">08:00</div><input type="range" id="r" min="0" max="23" value="0" aria-label="Timer frem">`);
+  $("r").oninput=e=>{const h=(8+ +e.target.value)%24,dag=h>6&&h<19;$("f").textContent=String(h).padStart(2,"0")+":00";$("sol").textContent=dag?"☀️":"🌙";document.body.style.background=dag?"#2b8fd6":"#0b0830";bip(200+h*30,.03)};
+  knap("Lås tiden",()=>{if($("r").value==="12"){document.body.style.background="";vundet("12 timer foran. Du lever i fremtiden!")}else nej("Forkert tidszone, tidsrejsende.")});
+},
+// 7: boss
+()=>{vis(`<h2>Sidste lås</h2><p>Pakken gør modstand! Tæsk den, til den giver op.</p><div class="gave" id="g">🎁</div><progress id="h" max="30" value="30"></progress><br>`);
+  let liv=30;const g=$("g");g.style.cursor="pointer";
+  g.onpointerdown=e=>{if(liv<=0)return;$("h").value=--liv;bip(80+Math.random()*200,.05);bang(e.clientX,e.clientY,6);g.style.fontSize=150+(30-liv)*3+"px";if(!liv)vundet("PAKKEN HAR OVERGIVET SIG!")};
+}];
+
+function finale(){
+  vis(`<h1>Tillykke ${NAVN}!</h1><div style="font-size:90px">🍽️✨</div><div class="billet"><h2 style="text-shadow:none">Middag på INATI</h2>Michelin-stjerne i Christchurch<br>48 Hereford Street<h2 style="text-shadow:none">${BELOEB}</h2>Koden får du af os</div><p>${HILSEN}</p>`);
+  knap("Mere fyrværkeri",()=>bang());let i=0;
+  ur=setInterval(()=>{bang(Math.random()*innerWidth,Math.random()*innerHeight*.6,50);bip(150,.08);if(++i>12)clearInterval(ur)},400);
+}
+låse();
+vis(`<h1>Operation Julepakke</h1><div class="gave">🎁</div><h2>${NAVN}, din gave er låst</h2><p>7 låse. 7 udfordringer. Ingen nåde. Skru op for lyden!</p>`);
+knap("START",start);
+</script></body></html>
